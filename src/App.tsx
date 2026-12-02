@@ -9,6 +9,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { LEVELS } from './data/cCurriculum';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/canvasRenderer';
 import { GameSimulation } from './engine/gameSimulation';
+import { useFullscreen } from './hooks/useFullscreen';
 import { useIsMobileTouch } from './hooks/useIsMobileTouch';
 import type { GameState, HudSnapshot } from './types/game';
 
@@ -40,6 +41,8 @@ export default function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [completedStages, setCompletedStages] = useState<number[]>(loadCompletedStages);
   const isMobile = useIsMobileTouch();
+  const { fullscreenSupported, isFullscreen, enterFullscreen, toggleFullscreen } =
+    useFullscreen();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const simRef = useRef<GameSimulation | null>(null);
@@ -182,9 +185,12 @@ export default function App() {
   const handleOpenMap = useCallback(() => {
     simRef.current?.clearInputs();
     soundEngine.stopMusic();
+    if (isMobile) {
+      void enterFullscreen();
+    }
     setShowLeaderboard(false);
     setGameState('WORLD_MAP');
-  }, []);
+  }, [enterFullscreen, isMobile]);
 
   const handleSelectStage = useCallback(
     (stageIndex: number) => {
@@ -195,39 +201,51 @@ export default function App() {
       const sim = ensureSimulation();
       sim.setMobileMode(isMobile);
       soundEngine.unlock();
+      if (isMobile) {
+        void enterFullscreen();
+      }
       sim.startFromStage(stageIndex);
       setHud(sim.buildSnapshot());
       setShowLeaderboard(false);
       setGameState('PLAYING');
     },
-    [completedStages, ensureSimulation, isMobile]
+    [completedStages, enterFullscreen, ensureSimulation, isMobile]
   );
 
   const handleReplayCurrentRun = useCallback(() => {
     const sim = ensureSimulation();
     soundEngine.unlock();
+    if (isMobile) {
+      void enterFullscreen();
+    }
     sim.resetFullGame();
     setHud(sim.buildSnapshot());
     setGameState('PLAYING');
-  }, [ensureSimulation]);
+  }, [enterFullscreen, ensureSimulation, isMobile]);
 
   const handleNextStage = useCallback(() => {
     const sim = simRef.current;
     if (!sim) return;
     soundEngine.unlock();
+    if (isMobile) {
+      void enterFullscreen();
+    }
     sim.advanceToNextStage();
     setHud(sim.buildSnapshot());
     setGameState('PLAYING');
-  }, []);
+  }, [enterFullscreen, isMobile]);
 
   const handleRestartStage = useCallback(() => {
     const sim = simRef.current;
     if (!sim) return;
     soundEngine.unlock();
+    if (isMobile) {
+      void enterFullscreen();
+    }
     sim.restartCurrentStage();
     setHud(sim.buildSnapshot());
     setGameState('PLAYING');
-  }, []);
+  }, [enterFullscreen, isMobile]);
 
   const handleExitToTitle = useCallback(() => {
     simRef.current?.clearInputs();
@@ -263,7 +281,10 @@ export default function App() {
           muted={muted}
           isMobile={isMobile}
           modalOpen={showLeaderboard}
+          fullscreenSupported={fullscreenSupported}
+          isFullscreen={isFullscreen}
           onToggleMute={handleToggleMute}
+          onToggleFullscreen={toggleFullscreen}
           onStartGame={handleOpenMap}
           onOpenLeaderboard={() => setShowLeaderboard(true)}
         />
@@ -281,7 +302,10 @@ export default function App() {
           completedStages={completedStages}
           muted={muted}
           modalOpen={showLeaderboard}
+          fullscreenSupported={fullscreenSupported}
+          isFullscreen={isFullscreen}
           onToggleMute={handleToggleMute}
+          onToggleFullscreen={toggleFullscreen}
           onSelectStage={handleSelectStage}
           onBackToTitle={handleExitToTitle}
           onOpenLeaderboard={() => setShowLeaderboard(true)}
@@ -294,7 +318,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-slate-950 touch-none">
+    <div className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-slate-950 touch-none">
       <canvas
         ref={canvasRef}
         onClick={handleCanvasClick}
@@ -306,7 +330,10 @@ export default function App() {
           hud={hud}
           muted={muted}
           isMobile={isMobile}
+          fullscreenSupported={fullscreenSupported}
+          isFullscreen={isFullscreen}
           onToggleMute={handleToggleMute}
+          onToggleFullscreen={toggleFullscreen}
           onPause={() => setGameState('PAUSED')}
           onVirtualControl={(ctrl, pressed) =>
             simRef.current?.setVirtualControl(ctrl, pressed)

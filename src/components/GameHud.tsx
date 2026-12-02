@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Pause, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Volume2, VolumeX } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine';
 import type { HudSnapshot } from '../types/game';
 import { formatScore, formatTimeMs } from '../utils/formatters';
@@ -7,7 +7,10 @@ interface GameHudProps {
   hud: HudSnapshot;
   muted: boolean;
   isMobile: boolean;
+  fullscreenSupported?: boolean;
+  isFullscreen?: boolean;
   onToggleMute: () => void;
+  onToggleFullscreen?: () => void;
   onPause: () => void;
   onVirtualControl: (control: 'left' | 'right' | 'jump', pressed: boolean) => void;
 }
@@ -53,7 +56,10 @@ export function GameHud({
   hud,
   muted,
   isMobile,
+  fullscreenSupported = false,
+  isFullscreen = false,
   onToggleMute,
+  onToggleFullscreen,
   onPause,
   onVirtualControl,
 }: GameHudProps) {
@@ -81,7 +87,7 @@ export function GameHud({
   });
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-4 select-none">
+    <div className="pointer-events-none fixed inset-0 h-dvh w-screen z-20 flex flex-col justify-between pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] sm:p-4 select-none">
       {/* Top Perimeter Status Bar */}
       <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
         {/* Left Cluster: Lives, VR Goggles Shield, Neon Chip, Stage */}
@@ -194,6 +200,18 @@ export function GameHud({
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
+
+          {fullscreenSupported && onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              title={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              className="pointer-events-auto touch-manipulation rounded-lg bg-slate-950/90 border border-slate-800/90 p-2 sm:p-2.5 text-slate-200 hover:border-amber-400 hover:text-amber-300 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          )}
 
           <button
             type="button"

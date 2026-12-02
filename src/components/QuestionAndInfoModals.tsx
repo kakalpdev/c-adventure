@@ -26,7 +26,7 @@ export function WallSignModal({ sign, stageTopic, onClose }: WallSignModalProps)
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-amber-400/75 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-amber-400/75 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between gap-3">
@@ -72,7 +72,7 @@ export function InfoBoxModal({ info, onClose }: InfoModalProps) {
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-cyan-500/60 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-cyan-500/60 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
         <div className="mb-3 flex items-center gap-2.5 text-cyan-300">
           <BookOpen className="h-5 w-5 shrink-0" />
           <span className="text-xs font-bold tracking-wide">
@@ -137,7 +137,7 @@ export function QuestionModal({
     return (
       <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4">
         <div
-          className={`max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border p-5 sm:p-6 shadow-2xl bg-slate-900 ${
+          className={`max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border p-5 sm:p-6 shadow-2xl bg-slate-900 ${
             questFeedback.unlockedChip
               ? 'border-cyan-400/90'
               : questFeedback.correct
@@ -201,7 +201,7 @@ export function QuestionModal({
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-3 sm:p-4">
       <div
-        className={`max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border bg-slate-900 p-4 sm:p-6 text-slate-100 shadow-2xl ${
+        className={`max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-xl border bg-slate-900 p-4 sm:p-6 text-slate-100 shadow-2xl ${
           isBoss ? 'border-rose-500/80' : 'border-amber-400/80'
         }`}
       >

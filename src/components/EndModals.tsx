@@ -47,7 +47,7 @@ export function PauseModal({
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-4">
-      <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
         <h2 className="mb-1 font-display text-2xl font-bold text-white">Jogo Pausado</h2>
         <p className="mb-5 text-sm text-slate-400">
           O cronômetro global está pausado.{' '}
@@ -134,7 +134,7 @@ export function StageClearModal({ hud, onNextStage, onOpenMap }: StageClearModal
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-4">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-emerald-500/70 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-emerald-500/70 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
         <div className="mb-2 flex items-center gap-2 text-emerald-400">
           <Award className="h-5 w-5" />
           <span className="text-xs font-bold">Fase Concluída</span>

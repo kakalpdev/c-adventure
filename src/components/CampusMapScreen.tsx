@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Lock, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lock, Maximize2, Minimize2, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LEVELS } from '../data/cCurriculum';
 
@@ -6,7 +6,10 @@ interface CampusMapScreenProps {
   completedStages: number[];
   muted: boolean;
   modalOpen?: boolean;
+  fullscreenSupported?: boolean;
+  isFullscreen?: boolean;
   onToggleMute: () => void;
+  onToggleFullscreen?: () => void;
   onSelectStage: (stageIndex: number) => void;
   onBackToTitle: () => void;
   onOpenLeaderboard: () => void;
@@ -16,7 +19,10 @@ export function CampusMapScreen({
   completedStages,
   muted,
   modalOpen = false,
+  fullscreenSupported = false,
+  isFullscreen = false,
   onToggleMute,
+  onToggleFullscreen,
   onSelectStage,
   onBackToTitle,
   onOpenLeaderboard,
@@ -77,7 +83,7 @@ export function CampusMapScreen({
   });
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-y-auto bg-slate-950 text-slate-100 select-none">
+    <div className="flex h-dvh w-screen flex-col overflow-y-auto bg-slate-950 text-slate-100 select-none">
       {/* Top Game Shell Bar */}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 px-6 py-4 md:px-10">
         <div className="flex items-center gap-4">
@@ -114,10 +120,21 @@ export function CampusMapScreen({
             type="button"
             onClick={onToggleMute}
             aria-label={muted ? 'Ativar áudio' : 'Silenciar áudio'}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-slate-200 hover:border-slate-500 hover:text-white cursor-pointer"
+            className="touch-manipulation inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-slate-200 hover:border-slate-500 hover:text-white cursor-pointer"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
+          {fullscreenSupported && onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+              title={isFullscreen ? 'Sair da tela cheia' : 'Expandir para tela cheia'}
+              className="touch-manipulation inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 p-2.5 text-slate-200 hover:border-amber-400 hover:text-amber-300 cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          )}
         </div>
       </header>
 
@@ -326,7 +343,7 @@ export function CampusMapScreen({
       </main>
 
       {/* Quiet control hint footer */}
-      <footer className="border-t border-slate-800/70 px-6 py-3 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-800/70 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-xs text-slate-400">
         Navegação no Mapa: <span className="font-mono text-amber-300">A</span> /{' '}
         <span className="font-mono text-amber-300">D</span> Selecionar
         <span className="mx-2 text-slate-600">·</span>

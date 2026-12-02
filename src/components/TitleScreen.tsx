@@ -1,11 +1,14 @@
-import { Heart, Info, Shield, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { Heart, Info, Maximize2, Minimize2, Shield, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface TitleScreenProps {
   muted: boolean;
   isMobile?: boolean;
   modalOpen?: boolean;
+  fullscreenSupported?: boolean;
+  isFullscreen?: boolean;
   onToggleMute: () => void;
+  onToggleFullscreen?: () => void;
   onStartGame: () => void;
   onOpenLeaderboard: () => void;
 }
@@ -14,7 +17,10 @@ export function TitleScreen({
   muted,
   isMobile = false,
   modalOpen = false,
+  fullscreenSupported = false,
+  isFullscreen = false,
   onToggleMute,
+  onToggleFullscreen,
   onStartGame,
   onOpenLeaderboard,
 }: TitleScreenProps) {
@@ -41,7 +47,7 @@ export function TitleScreen({
   }, [modalOpen, showInfo, onStartGame]);
 
   return (
-    <div className="relative h-screen w-screen overflow-y-auto bg-slate-950 text-slate-100 select-none">
+    <div className="relative h-dvh w-screen overflow-y-auto bg-slate-950 text-slate-100 select-none">
       {/* Key-art backdrop with resilient fallback */}
       {!imgError ? (
         <img
@@ -88,10 +94,21 @@ export function TitleScreen({
         >
           <Info className="h-4 w-4" />
         </button>
+        {fullscreenSupported && onToggleFullscreen && (
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'}
+            title={isFullscreen ? 'Sair da tela cheia' : 'Expandir para tela cheia'}
+            className="touch-manipulation inline-flex items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/90 p-2.5 text-slate-200 transition-colors hover:border-amber-400 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
+          >
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
+        )}
       </div>
 
       {/* Main Title Content positioned in left negative space */}
-      <div className="relative z-10 flex min-h-[calc(100%-84px)] flex-col justify-between px-6 pb-6 sm:px-8 sm:pb-8 md:px-16 md:pb-12">
+      <div className="relative z-10 flex min-h-[calc(100%-84px)] flex-col justify-between px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8 md:px-16 md:pb-12">
         <div className="my-auto max-w-xl">
           {/* Bespoke SVG Title Lockup */}
           <svg
@@ -210,7 +227,7 @@ export function TitleScreen({
           onClick={() => setShowInfo(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-cyan-500/60 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-cyan-500/60 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between gap-3">
