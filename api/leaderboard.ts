@@ -165,7 +165,7 @@ export async function POST(request: Request): Promise<Response> {
     timeMs > 7200000 ||
     !Number.isFinite(stagesCleared) ||
     stagesCleared < 0 ||
-    stagesCleared > 5
+    stagesCleared > 8
   ) {
     return Response.json({ error: 'Dados de pontuação inválidos.' }, { status: 400 });
   }

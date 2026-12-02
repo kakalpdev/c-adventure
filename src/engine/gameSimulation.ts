@@ -91,9 +91,11 @@ export class GameSimulation {
   private particles: Particle[] = [];
   private floatingTexts: FloatingText[] = [];
 
-  // Shuffled question decks
+  // Shuffled & rotated question decks
   private questBoxQuestionMap = new Map<string, Question>();
   private bossQuestionPool: Question[] = [];
+  private seenQuestionIds = new Set<string>();
+  private lastBossQuestionId: string | null = null;
   private bossActionTimer = 0;
   private arenaLocked = false;
   private arenaLeftWall = 0;
@@ -251,22 +253,18 @@ export class GameSimulation {
       animTime: Math.random() * 5,
     }));
 
-    // Shuffle Quest Box questions + their answer options on every stage load / new life / restart
-    const shuffledQuestQuestions = shuffleArray(this.level.questQuestions).map(
-      shuffleQuestionOptions
-    );
+    // Rotate Quest Box questions: prioritize unseen questions first, then shuffle options
+    const rotatedQuestQuestions = this.buildRotatedDeck(this.level.questQuestions);
     this.questBoxQuestionMap.clear();
     this.level.questBoxes.forEach((qb, idx) => {
-      const q = shuffledQuestQuestions[idx % shuffledQuestQuestions.length];
+      const q = rotatedQuestQuestions[idx % rotatedQuestQuestions.length];
       if (q) {
         this.questBoxQuestionMap.set(qb.id, q);
       }
     });
 
     this.boss = this.makeInitialBoss(this.level);
-    this.bossQuestionPool = shuffleArray(this.level.boss.questions).map(
-      shuffleQuestionOptions
-    );
+    this.bossQuestionPool = this.buildRotatedDeck(this.level.boss.questions);
     this.bossActionTimer = 0;
     this.particles = [];
     this.floatingTexts = [];
@@ -909,6 +907,7 @@ export class GameSimulation {
     if (!question) return;
 
     soundEngine.bumpBox();
+    this.seenQuestionIds.add(question.id);
     this.activeQuestion = {
       source: 'quest_box',
       question,
@@ -1122,15 +1121,27 @@ export class GameSimulation {
     }
   }
 
+  private buildRotatedDeck(pool: readonly Question[]): Question[] {
+    const unseen = pool.filter((q) => !this.seenQuestionIds.has(q.id));
+    const seen = pool.filter((q) => this.seenQuestionIds.has(q.id));
+    const ordered = [...shuffleArray(unseen), ...shuffleArray(seen)];
+    return ordered.map(shuffleQuestionOptions);
+  }
+
   private triggerBossQuestion(): void {
     if (this.bossQuestionPool.length === 0) {
-      this.bossQuestionPool = shuffleArray(this.level.boss.questions).map(
-        shuffleQuestionOptions
-      );
+      for (const q of this.level.boss.questions) {
+        if (q.id !== this.lastBossQuestionId) {
+          this.seenQuestionIds.delete(q.id);
+        }
+      }
+      this.bossQuestionPool = this.buildRotatedDeck(this.level.boss.questions);
     }
     const question = this.bossQuestionPool.shift();
     if (!question) return;
 
+    this.seenQuestionIds.add(question.id);
+    this.lastBossQuestionId = question.id;
     this.boss.phase = 'question';
     this.activeQuestion = {
       source: 'boss',

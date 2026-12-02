@@ -57,9 +57,9 @@ export function CampusMapScreen({
         });
         return;
       }
-      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+      if (/^[1-9]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
-        if (isStageUnlocked(idx)) {
+        if (idx >= 0 && idx < LEVELS.length && isStageUnlocked(idx)) {
           setSelectedIndex(idx);
           onSelectStage(idx);
         }
@@ -91,7 +91,7 @@ export function CampusMapScreen({
           </button>
           <div>
             <h1 className="font-display text-xl font-extrabold text-white md:text-2xl">
-              Mapa do Campus · 5 Cenários em C
+              Mapa do Campus · {LEVELS.length} Cenários em C
             </h1>
             <p className="text-xs text-slate-400">
               Progresso: <span className="font-mono font-bold text-amber-300 tabular-nums">{completedSet.size}/{LEVELS.length}</span> fases concluídas
@@ -123,12 +123,13 @@ export function CampusMapScreen({
 
       {/* Main Campus Map Canvas / Route */}
       <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col justify-center px-6 py-6 md:px-10">
-        {/* Visual Campus Trail SVG connecting the 5 scenarios */}
-        <div className="mb-5 hidden md:block px-10" aria-hidden="true">
+        {/* Visual Campus Trail SVG connecting all scenarios */}
+        <div className="mb-5 hidden md:block px-6" aria-hidden="true">
           <svg viewBox="0 0 1000 56" className="w-full h-14 overflow-visible">
             {LEVELS.slice(0, -1).map((lvl, idx) => {
-              const x1 = 100 + idx * 200;
-              const x2 = 100 + (idx + 1) * 200;
+              const spacing = 1000 / LEVELS.length;
+              const x1 = spacing / 2 + idx * spacing;
+              const x2 = spacing / 2 + (idx + 1) * spacing;
               const linkUnlocked = completedSet.has(idx);
               return (
                 <line
@@ -145,7 +146,8 @@ export function CampusMapScreen({
               );
             })}
             {LEVELS.map((lvl, idx) => {
-              const cx = 100 + idx * 200;
+              const spacing = 1000 / LEVELS.length;
+              const cx = spacing / 2 + idx * spacing;
               const completed = completedSet.has(idx);
               const unlocked = isStageUnlocked(idx);
               const isSelected = selectedIndex === idx;
@@ -154,7 +156,7 @@ export function CampusMapScreen({
                   <circle
                     cx={cx}
                     cy={28}
-                    r={isSelected ? 22 : 18}
+                    r={isSelected ? 21 : 17}
                     fill={completed ? '#10b981' : unlocked ? '#f59e0b' : '#1e293b'}
                     stroke={isSelected ? '#ffffff' : unlocked ? '#fef08a' : '#475569'}
                     strokeWidth={isSelected ? 3 : 2}
@@ -166,7 +168,7 @@ export function CampusMapScreen({
                     fill={unlocked ? '#0f172a' : '#94a3b8'}
                     fontFamily="JetBrains Mono, monospace"
                     fontWeight="800"
-                    fontSize="14"
+                    fontSize="13"
                   >
                     {completed ? '✓' : `0${idx + 1}`}
                   </text>
@@ -176,8 +178,8 @@ export function CampusMapScreen({
           </svg>
         </div>
 
-        {/* 5 Scenario Nodes */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+        {/* Scenario Nodes */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((lvl, idx) => {
             const completed = completedSet.has(idx);
             const unlocked = isStageUnlocked(idx);
@@ -328,7 +330,7 @@ export function CampusMapScreen({
         Navegação no Mapa: <span className="font-mono text-amber-300">A</span> /{' '}
         <span className="font-mono text-amber-300">D</span> Selecionar
         <span className="mx-2 text-slate-600">·</span>
-        <span className="font-mono text-amber-300">1-5</span> ou{' '}
+        <span className="font-mono text-amber-300">1-{LEVELS.length}</span> ou{' '}
         <span className="font-mono text-amber-300">Space</span> Jogar fase liberada
         <span className="mx-2 text-slate-600">·</span>
         <span className="font-mono text-amber-300">Esc</span> Voltar

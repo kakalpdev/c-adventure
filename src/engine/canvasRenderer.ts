@@ -717,7 +717,8 @@ function drawBoss(
 
   // Boss emblem text on chest
   const badgeText =
-    cfg.archetype === 'compiler_mech'
+    cfg.emblemText ??
+    (cfg.archetype === 'compiler_mech'
       ? 'gcc'
       : cfg.archetype === 'baron_while'
       ? 'scanf(&)'
@@ -725,7 +726,7 @@ function drawBoss(
       ? '== vs ='
       : cfg.archetype === 'segfault_wraith'
       ? 'switch'
-      : 'frete()';
+      : 'frete()');
   ctx.fillStyle = '#f8fafc';
   ctx.font = '700 14px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';

@@ -125,7 +125,7 @@ export function LeaderboardTable({
                       {formatTimeMs(entry.timeMs)}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {entry.stagesCleared}/5
+                      {entry.stagesCleared}/8
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-300">
                       {entry.questionsCorrect}/{entry.totalQuestions}

@@ -106,6 +106,7 @@ export interface BossConfig {
   arenaMaxX: number;
   maxHits: number;
   questionTimeLimitSec: number;
+  emblemText?: string;
   questions: Question[];
 }
 

@@ -92,7 +92,7 @@ async function startServer(): Promise<void> {
       timeMs > 7200000 ||
       !Number.isFinite(stagesCleared) ||
       stagesCleared < 0 ||
-      stagesCleared > 5
+      stagesCleared > 8
     ) {
       res.status(400).json({ error: 'Dados de pontuação inválidos.' });
       return;
@@ -139,7 +139,7 @@ async function startServer(): Promise<void> {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`C-Quest server listening on http://0.0.0.0:${PORT}`);
+    console.log(`C-Adventure server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

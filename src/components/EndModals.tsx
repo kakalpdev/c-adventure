@@ -301,7 +301,7 @@ export function EndRunModal({
             </div>
             <h2 className="font-display text-2xl font-extrabold text-white">
               {victory
-                ? 'Você dominou os 5 cenários do Campus!'
+                ? 'Você dominou os 8 cenários do Campus!'
                 : `Você chegou até a Fase ${hud.stageIndex + 1}`}
             </h2>
           </div>

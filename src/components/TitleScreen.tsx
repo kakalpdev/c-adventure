@@ -46,7 +46,7 @@ export function TitleScreen({
       {!imgError ? (
         <img
           src="/src/assets/images/title_campus_keyart_1796173014015.jpg"
-          alt="Pátio universitário do C-Quest ao entardecer"
+          alt="Pátio universitário do C-Adventure ao entardecer"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="fixed inset-0 h-full w-full object-cover"
@@ -95,10 +95,10 @@ export function TitleScreen({
         <div className="my-auto max-w-xl">
           {/* Bespoke SVG Title Lockup */}
           <svg
-            viewBox="0 0 540 132"
-            className="mb-4 sm:mb-5 w-full max-w-[340px] sm:max-w-[480px]"
+            viewBox="0 0 560 132"
+            className="mb-4 sm:mb-5 w-full max-w-[340px] sm:max-w-[500px]"
             role="img"
-            aria-label="C-Quest: Campus em C"
+            aria-label="C-Adventure: Aventura Universitária em C"
           >
             <rect
               x="2"
@@ -127,10 +127,10 @@ export function TitleScreen({
               fill="#f8fafc"
               fontFamily="Bricolage Grotesque, sans-serif"
               fontWeight="800"
-              fontSize="48"
+              fontSize="46"
               letterSpacing="-1"
             >
-              C-Quest
+              C-Adventure
             </text>
             <text
               x="110"
@@ -151,9 +151,9 @@ export function TitleScreen({
           ) : (
             <>
               <p className="mb-6 max-w-lg text-base leading-relaxed text-slate-200">
-                Atravesse 5 cenários do campus, leia placas de programação nas paredes dos prédios,
-                colete óculos nas caixas de quest e derrote os chefões respondendo em 10 segundos para
-                saltar sobre eles.
+                Atravesse 8 cenários progressivos baseados nos módulos de Introdução à Linguagem C,
+                leia placas nos prédios, colete óculos nas caixas de quest e derrote os chefões
+                respondendo em 10 segundos.
               </p>
 
               {/* Clean unboxed rule summary */}
@@ -168,9 +168,9 @@ export function TitleScreen({
                   <span>10 óculos = +1 Vida</span>
                 </p>
                 <p>
-                  <span className="font-semibold text-cyan-300">5 Chefões únicos</span>
+                  <span className="font-semibold text-cyan-300">8 Chefões progressivos</span>
                   <span className="mx-2 text-slate-500">·</span>
-                  <span>5 perguntas de 10s cada</span>
+                  <span>Questões rotativas em 10s cada</span>
                   <span className="mx-2 text-slate-500">·</span>
                   <span>Acerte e pule na cabeça do Boss</span>
                 </p>
@@ -217,7 +217,7 @@ export function TitleScreen({
               <div className="flex items-center gap-2 text-cyan-300">
                 <Info className="h-5 w-5 shrink-0" />
                 <h2 className="font-display text-lg sm:text-xl font-bold text-white">
-                  Guia do C-Quest
+                  Guia do C-Adventure
                 </h2>
               </div>
               <button
@@ -280,8 +280,8 @@ export function TitleScreen({
                 </div>
                 <ul className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
                   <li>
-                    Cada uma das <strong>5 fases</strong> termina com um chefão exclusivo de{' '}
-                    <strong>5 de HP</strong>.
+                    Cada uma das <strong>8 fases progressivas</strong> termina com um chefão
+                    exclusivo de <strong>5 de HP</strong>.
                   </li>
                   <li>
                     Durante o confronto, responda à pergunta de linguagem C em até{' '}
