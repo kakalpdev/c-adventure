@@ -155,11 +155,18 @@ export function GlobalLeaderboardModal({ onClose }: GlobalLeaderboardModalProps)
     setError(null);
     try {
       const res = await fetch('/api/leaderboard');
-      if (!res.ok) throw new Error('Falha ao carregar placar');
-      const data = (await res.json()) as { entries: LeaderboardEntry[] };
+      const data = (await res.json().catch(() => ({}))) as {
+        entries?: LeaderboardEntry[];
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error ?? 'Não foi possível carregar o placar global.');
+      }
       setEntries(data.entries ?? []);
-    } catch {
-      setError('Não foi possível carregar o placar global.');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Não foi possível carregar o placar global.'
+      );
     } finally {
       setLoading(false);
     }

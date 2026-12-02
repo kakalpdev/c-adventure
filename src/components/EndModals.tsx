@@ -222,11 +222,18 @@ export function EndRunModal({
     setBoardError(null);
     try {
       const res = await fetch('/api/leaderboard');
-      if (!res.ok) throw new Error('Erro');
-      const data = (await res.json()) as { entries: LeaderboardEntry[] };
+      const data = (await res.json().catch(() => ({}))) as {
+        entries?: LeaderboardEntry[];
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error ?? 'Não foi possível carregar o placar global.');
+      }
       setEntries(data.entries ?? []);
-    } catch {
-      setBoardError('Não foi possível carregar o placar global.');
+    } catch (err) {
+      setBoardError(
+        err instanceof Error ? err.message : 'Não foi possível carregar o placar global.'
+      );
     } finally {
       setLoadingBoard(false);
     }
