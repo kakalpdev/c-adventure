@@ -46,8 +46,14 @@ export function PauseModal({
   }, [onResume, onRestartStage, onToggleMute, onOpenMap, onExitToTitle]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-4">
-      <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 p-4"
+      onClick={onResume}
+    >
+      <div
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 className="mb-1 font-display text-2xl font-bold text-white">Jogo Pausado</h2>
         <p className="mb-5 text-sm text-slate-400">
           O cronômetro global está pausado.{' '}

@@ -1,5 +1,4 @@
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Pause, Volume2, VolumeX } from 'lucide-react';
-import { soundEngine } from '../audio/soundEngine';
+import { Maximize2, Minimize2, Pause, Volume2, VolumeX } from 'lucide-react';
 import type { HudSnapshot, WallSign } from '../types/game';
 import { formatScore, formatTimeMs } from '../utils/formatters';
 
@@ -13,10 +12,6 @@ interface GameHudProps {
   onToggleFullscreen?: () => void;
   onPause: () => void;
   onOpenSign?: (sign: WallSign) => void;
-}
-
-interface MobileTouchControlsProps {
-  onVirtualControl: (control: 'left' | 'right' | 'jump', pressed: boolean) => void;
 }
 
 function GlassesIcon({ active }: { active: boolean }) {
@@ -56,54 +51,6 @@ function HeartIcon({ filled }: { filled: boolean }) {
   );
 }
 
-export function MobileTouchControls({ onVirtualControl }: MobileTouchControlsProps) {
-  const bindTouchControl = (control: 'left' | 'right' | 'jump') => ({
-    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      e.currentTarget.setPointerCapture(e.pointerId);
-      soundEngine.unlock();
-      onVirtualControl(control, true);
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      onVirtualControl(control, false);
-    },
-    onPointerCancel: () => onVirtualControl(control, false),
-    onLostPointerCapture: () => onVirtualControl(control, false),
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-  });
-
-  return (
-    <div className="shrink-0 z-20 flex w-full items-center justify-between gap-3 border-t border-slate-800/80 bg-slate-950 px-3 sm:px-6 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] select-none">
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          aria-label="Mover para esquerda"
-          {...bindTouchControl('left')}
-          className="touch-none select-none flex h-11 w-14 [@media(min-height:600px)]:h-14 [@media(min-height:600px)]:w-16 items-center justify-center rounded-xl bg-slate-900 border-2 border-slate-700 text-white shadow-lg active:border-amber-300 active:bg-amber-400 active:text-slate-950"
-        >
-          <ArrowLeft className="h-6 w-6 [@media(min-height:600px)]:h-7 [@media(min-height:600px)]:w-7" />
-        </button>
-        <button
-          type="button"
-          aria-label="Mover para direita"
-          {...bindTouchControl('right')}
-          className="touch-none select-none flex h-11 w-14 [@media(min-height:600px)]:h-14 [@media(min-height:600px)]:w-16 items-center justify-center rounded-xl bg-slate-900 border-2 border-slate-700 text-white shadow-lg active:border-amber-300 active:bg-amber-400 active:text-slate-950"
-        >
-          <ArrowRight className="h-6 w-6 [@media(min-height:600px)]:h-7 [@media(min-height:600px)]:w-7" />
-        </button>
-      </div>
-
-      <button
-        type="button"
-        {...bindTouchControl('jump')}
-        className="touch-none select-none flex h-11 px-7 [@media(min-height:600px)]:h-14 [@media(min-height:600px)]:px-8 items-center justify-center rounded-xl bg-amber-400 text-sm [@media(min-height:600px)]:text-base font-extrabold text-slate-950 shadow-lg active:bg-amber-300 active:scale-95"
-      >
-        Pular
-      </button>
-    </div>
-  );
-}
 
 export function GameHud({
   hud,
@@ -255,20 +202,16 @@ export function GameHud({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? 'Ativar áudio' : 'Silenciar áudio'}
-              className={`pointer-events-auto touch-manipulation rounded-lg bg-slate-950/88 border border-slate-800/90 text-slate-200 hover:border-slate-600 hover:text-white cursor-pointer ${
-                isMobile ? 'p-1.5' : 'p-2.5'
-              }`}
-            >
-              {muted ? (
-                <VolumeX className={isMobile ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-              ) : (
-                <Volume2 className={isMobile ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-              )}
-            </button>
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={onToggleMute}
+                aria-label={muted ? 'Ativar áudio' : 'Silenciar áudio'}
+                className="pointer-events-auto touch-manipulation rounded-lg bg-slate-950/88 border border-slate-800/90 p-2.5 text-slate-200 hover:border-slate-600 hover:text-white cursor-pointer"
+              >
+                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+            )}
 
             {fullscreenSupported && onToggleFullscreen && (
               <button
@@ -288,16 +231,16 @@ export function GameHud({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onPause}
-              aria-label="Pausar jogo"
-              className={`pointer-events-auto touch-manipulation rounded-lg bg-slate-950/88 border border-slate-800/90 text-slate-200 hover:border-slate-600 hover:text-white cursor-pointer ${
-                isMobile ? 'p-1.5' : 'p-2.5'
-              }`}
-            >
-              <Pause className={isMobile ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-            </button>
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={onPause}
+                aria-label="Pausar jogo"
+                className="pointer-events-auto touch-manipulation rounded-lg bg-slate-950/88 border border-slate-800/90 p-2.5 text-slate-200 hover:border-slate-600 hover:text-white cursor-pointer"
+              >
+                <Pause className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 

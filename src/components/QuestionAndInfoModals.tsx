@@ -100,11 +100,13 @@ export function InfoBoxModal({ info, isMobile = false, onClose }: InfoModalProps
           ? 'items-start bg-slate-950/30 px-3 pt-2'
           : 'items-center bg-slate-950/75 p-4'
       }`}
+      onClick={onClose}
     >
       <div
         className={`rpg-dialog-cyan flex w-full max-w-lg flex-col overflow-hidden rounded-xl border-2 border-cyan-400/80 bg-slate-900/95 backdrop-blur-md text-slate-100 ${
           isMobile ? 'max-h-[50dvh]' : 'max-h-[90dvh]'
         }`}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Pinned RPG Dialogue Header */}
         <div className="shrink-0 border-b border-cyan-400/25 bg-slate-950/65 px-3.5 py-2 sm:px-5 sm:py-3">
@@ -184,8 +186,12 @@ export function QuestionModal({
 
   if (questFeedback) {
     return (
-      <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4">
+      <div
+        className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4"
+        onClick={onDismissFeedback}
+      >
         <div
+          onClick={(e) => e.stopPropagation()}
           className={`max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border p-5 sm:p-6 shadow-2xl bg-slate-900 ${
             questFeedback.unlockedChip
               ? 'border-cyan-400/90'

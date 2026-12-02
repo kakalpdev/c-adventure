@@ -177,8 +177,14 @@ export function GlobalLeaderboardModal({ onClose }: GlobalLeaderboardModalProps)
   }, []);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 p-4">
-      <div className="w-full max-w-2xl rounded-xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Trophy className="h-5 w-5 text-amber-400" />

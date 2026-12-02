@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
 import { CampusMapScreen } from './components/CampusMapScreen';
 import { EndRunModal, PauseModal, StageClearModal } from './components/EndModals';
-import { GameHud, MobileTouchControls } from './components/GameHud';
+import { GameHud } from './components/GameHud';
 import { GlobalLeaderboardModal } from './components/GlobalLeaderboardModal';
+import { MobileHandheldControls } from './components/MobileHandheldControls';
 import { InfoBoxModal, QuestionModal, WallSignModal } from './components/QuestionAndInfoModals';
 import { TitleScreen } from './components/TitleScreen';
 import { LEVELS } from './data/cCurriculum';
 import { computeCameraViewport } from './engine/canvasRenderer';
 import { GameSimulation } from './engine/gameSimulation';
 import { useFullscreen } from './hooks/useFullscreen';
-import { useIsMobileTouch } from './hooks/useIsMobileTouch';
+import { useIsLandscape, useIsMobileTouch } from './hooks/useIsMobileTouch';
 import type { GameState, HudSnapshot } from './types/game';
 
 const PROGRESS_STORAGE_KEY = 'cquest_completed_stages_v1';
@@ -41,6 +42,8 @@ export default function App() {
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [completedStages, setCompletedStages] = useState<number[]>(loadCompletedStages);
   const isMobile = useIsMobileTouch();
+  const isLandscape = useIsLandscape();
+  const mobileLandscape = isMobile && isLandscape;
   const { fullscreenSupported, isFullscreen, enterFullscreen, toggleFullscreen } =
     useFullscreen();
 
@@ -338,34 +341,78 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex h-dvh w-screen flex-col overflow-hidden bg-slate-950 touch-none">
-      <div
-        ref={playfieldRef}
-        className="relative flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden"
-      >
-        <canvas
-          ref={canvasRef}
-          onClick={handleCanvasClick}
-          className="block h-full w-full cursor-pointer"
+    <div
+      className={`relative flex h-dvh w-screen overflow-hidden bg-slate-950 touch-none ${
+        mobileLandscape ? 'flex-row' : 'flex-col'
+      }`}
+    >
+      {mobileLandscape && (
+        <MobileHandheldControls
+          side="left"
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onPause={() => setGameState('PAUSED')}
+          onVirtualControl={(ctrl, pressed) =>
+            simRef.current?.setVirtualControl(ctrl, pressed)
+          }
         />
+      )}
 
-        {hud && (
-          <GameHud
-            hud={hud}
-            muted={muted}
-            isMobile={isMobile}
-            fullscreenSupported={fullscreenSupported}
-            isFullscreen={isFullscreen}
-            onToggleMute={handleToggleMute}
-            onToggleFullscreen={toggleFullscreen}
-            onPause={() => setGameState('PAUSED')}
-            onOpenSign={(sign) => simRef.current?.openSignModal(sign)}
+      <div
+        className={`relative flex flex-1 min-h-0 min-w-0 items-center justify-center overflow-hidden ${
+          mobileLandscape
+            ? 'h-full bg-slate-950 p-1.5 sm:p-2'
+            : 'w-full'
+        }`}
+      >
+        <div
+          ref={playfieldRef}
+          className={`relative h-full w-full overflow-hidden ${
+            mobileLandscape
+              ? 'rounded-xl border-2 border-slate-800 shadow-[inset_0_0_18px_rgba(0,0,0,0.85)]'
+              : ''
+          }`}
+        >
+          <canvas
+            ref={canvasRef}
+            onClick={handleCanvasClick}
+            className="block h-full w-full cursor-pointer"
           />
-        )}
+
+          {hud && (
+            <GameHud
+              hud={hud}
+              muted={muted}
+              isMobile={isMobile}
+              fullscreenSupported={fullscreenSupported}
+              isFullscreen={isFullscreen}
+              onToggleMute={handleToggleMute}
+              onToggleFullscreen={toggleFullscreen}
+              onPause={() => setGameState('PAUSED')}
+              onOpenSign={(sign) => simRef.current?.openSignModal(sign)}
+            />
+          )}
+        </div>
       </div>
 
-      {isMobile && (
-        <MobileTouchControls
+      {mobileLandscape && (
+        <MobileHandheldControls
+          side="right"
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onPause={() => setGameState('PAUSED')}
+          onVirtualControl={(ctrl, pressed) =>
+            simRef.current?.setVirtualControl(ctrl, pressed)
+          }
+        />
+      )}
+
+      {isMobile && !mobileLandscape && (
+        <MobileHandheldControls
+          side="bottom"
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onPause={() => setGameState('PAUSED')}
           onVirtualControl={(ctrl, pressed) =>
             simRef.current?.setVirtualControl(ctrl, pressed)
           }

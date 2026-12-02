@@ -128,15 +128,16 @@ export function computeCameraViewport(
 ): CameraViewport {
   const safeW = Math.max(240, cssW);
   const safeH = Math.max(200, cssH);
+  const mobileLandscape = isMobile && safeW > safeH;
 
-  // Larger, more accessible proportions on both mobile and desktop
-  const targetWorldH = isMobile ? 490 : 570;
-  const minWorldW = isMobile ? 640 : 940;
+  // Larger, more accessible proportions tailored to desktop, portrait, and handheld landscape
+  const targetWorldH = isMobile ? (mobileLandscape ? 465 : 535) : 570;
+  const minWorldW = isMobile ? (mobileLandscape ? 580 : 500) : 940;
 
   const scale = Math.min(safeH / targetWorldH, safeW / minWorldW);
   const worldW = safeW / scale;
   const worldH = safeH / scale;
-  const worldBottomY = isMobile ? 658 : 665;
+  const worldBottomY = isMobile ? (mobileLandscape ? 635 : 645) : 665;
   const offsetY = safeH - worldBottomY * scale;
 
   return { cssW: safeW, cssH: safeH, scale, worldW, worldH, offsetY };
