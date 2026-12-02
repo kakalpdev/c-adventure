@@ -1,0 +1,370 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { soundEngine } from './audio/soundEngine';
+import { CampusMapScreen } from './components/CampusMapScreen';
+import { EndRunModal, PauseModal, StageClearModal } from './components/EndModals';
+import { GameHud } from './components/GameHud';
+import { GlobalLeaderboardModal } from './components/GlobalLeaderboardModal';
+import { InfoBoxModal, QuestionModal, WallSignModal } from './components/QuestionAndInfoModals';
+import { TitleScreen } from './components/TitleScreen';
+import { LEVELS } from './data/cCurriculum';
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/canvasRenderer';
+import { GameSimulation } from './engine/gameSimulation';
+import { useIsMobileTouch } from './hooks/useIsMobileTouch';
+import type { GameState, HudSnapshot } from './types/game';
+
+const PROGRESS_STORAGE_KEY = 'cquest_completed_stages_v1';
+
+function loadCompletedStages(): number[] {
+  try {
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed.filter(
+          (n): n is number =>
+            typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < LEVELS.length
+        )
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
+export default function App() {
+  const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [hud, setHud] = useState<HudSnapshot | null>(null);
+  const [completedStages, setCompletedStages] = useState<number[]>(loadCompletedStages);
+  const isMobile = useIsMobileTouch();
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const simRef = useRef<GameSimulation | null>(null);
+  const gameStateRef = useRef<GameState>(gameState);
+
+  useEffect(() => {
+    gameStateRef.current = gameState;
+  }, [gameState]);
+
+  const markStageCompleted = useCallback((stageIndex: number) => {
+    setCompletedStages((prev) => {
+      if (prev.includes(stageIndex)) return prev;
+      const next = [...prev, stageIndex].sort((a, b) => a - b);
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
+
+  const ensureSimulation = useCallback(() => {
+    if (!simRef.current) {
+      simRef.current = new GameSimulation({
+        onHudUpdate: (snap) => setHud(snap),
+        onStageClear: (snap) => {
+          markStageCompleted(snap.stageIndex);
+          setHud(snap);
+          setGameState('STAGE_CLEAR');
+        },
+        onVictory: (snap) => {
+          markStageCompleted(snap.stageIndex);
+          setHud(snap);
+          setGameState('VICTORY');
+        },
+        onGameOver: (snap) => {
+          setHud(snap);
+          setGameState('GAME_OVER');
+        },
+      });
+    }
+    return simRef.current;
+  }, [markStageCompleted]);
+
+  // Isolated 60fps simulation loop
+  useEffect(() => {
+    if (gameState === 'TITLE_MENU' || gameState === 'WORLD_MAP') return;
+
+    const sim = ensureSimulation();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = LOGICAL_WIDTH * dpr;
+    canvas.height = LOGICAL_HEIGHT * dpr;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const frame = (now: number) => {
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sim.step(rawDt, ctx);
+      rafId = requestAnimationFrame(frame);
+    };
+
+    rafId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafId);
+  }, [gameState, ensureSimulation]);
+
+  // Keep simulation pause flag & mobile flag synced
+  useEffect(() => {
+    if (simRef.current) {
+      simRef.current.setPaused(gameState !== 'PLAYING');
+    }
+  }, [gameState]);
+
+  useEffect(() => {
+    if (simRef.current) {
+      simRef.current.setMobileMode(isMobile);
+    }
+  }, [isMobile]);
+
+  // Strict A, D, Space keyboard bindings + Esc pause + blur cleanup
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && gameStateRef.current === 'PLAYING') {
+        e.preventDefault();
+      }
+      if (e.code === 'Escape') {
+        if (gameStateRef.current === 'PLAYING') {
+          const snap = simRef.current?.buildSnapshot();
+          if (snap && !snap.activeInfo && !snap.activeQuestion && !snap.activeSignModal) {
+            setGameState('PAUSED');
+          }
+          return;
+        }
+        if (gameStateRef.current === 'PAUSED') {
+          setGameState('PLAYING');
+          return;
+        }
+      }
+
+      if (gameStateRef.current === 'PLAYING') {
+        soundEngine.unlock();
+        simRef.current?.handleKeyDown(e.code);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      simRef.current?.handleKeyUp(e.code);
+    };
+
+    const onBlur = () => {
+      simRef.current?.clearInputs();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      soundEngine.setMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleOpenMap = useCallback(() => {
+    simRef.current?.clearInputs();
+    soundEngine.stopMusic();
+    setShowLeaderboard(false);
+    setGameState('WORLD_MAP');
+  }, []);
+
+  const handleSelectStage = useCallback(
+    (stageIndex: number) => {
+      const unlocked =
+        stageIndex === 0 || completedStages.includes(stageIndex - 1);
+      if (!unlocked) return;
+
+      const sim = ensureSimulation();
+      sim.setMobileMode(isMobile);
+      soundEngine.unlock();
+      sim.startFromStage(stageIndex);
+      setHud(sim.buildSnapshot());
+      setShowLeaderboard(false);
+      setGameState('PLAYING');
+    },
+    [completedStages, ensureSimulation, isMobile]
+  );
+
+  const handleReplayCurrentRun = useCallback(() => {
+    const sim = ensureSimulation();
+    soundEngine.unlock();
+    sim.resetFullGame();
+    setHud(sim.buildSnapshot());
+    setGameState('PLAYING');
+  }, [ensureSimulation]);
+
+  const handleNextStage = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    soundEngine.unlock();
+    sim.advanceToNextStage();
+    setHud(sim.buildSnapshot());
+    setGameState('PLAYING');
+  }, []);
+
+  const handleRestartStage = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    soundEngine.unlock();
+    sim.restartCurrentStage();
+    setHud(sim.buildSnapshot());
+    setGameState('PLAYING');
+  }, []);
+
+  const handleExitToTitle = useCallback(() => {
+    simRef.current?.clearInputs();
+    soundEngine.stopMusic();
+    setGameState('TITLE_MENU');
+  }, []);
+
+  const handleCanvasClick = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    const sim = simRef.current;
+    if (!canvas || !sim || gameStateRef.current !== 'PLAYING') return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width / LOGICAL_WIDTH, rect.height / LOGICAL_HEIGHT);
+    const renderedW = LOGICAL_WIDTH * scale;
+    const renderedH = LOGICAL_HEIGHT * scale;
+    const offsetX = rect.left + (rect.width - renderedW) / 2;
+    const offsetY = rect.top + (rect.height - renderedH) / 2;
+
+    const logicalX = (e.clientX - offsetX) / scale;
+    const logicalY = (e.clientY - offsetY) / scale;
+    if (logicalX < 0 || logicalX > LOGICAL_WIDTH || logicalY < 0 || logicalY > LOGICAL_HEIGHT) {
+      return;
+    }
+
+    sim.handleCanvasTap(logicalX, logicalY);
+  }, []);
+
+  if (gameState === 'TITLE_MENU') {
+    return (
+      <>
+        <TitleScreen
+          muted={muted}
+          isMobile={isMobile}
+          modalOpen={showLeaderboard}
+          onToggleMute={handleToggleMute}
+          onStartGame={handleOpenMap}
+          onOpenLeaderboard={() => setShowLeaderboard(true)}
+        />
+        {showLeaderboard && (
+          <GlobalLeaderboardModal onClose={() => setShowLeaderboard(false)} />
+        )}
+      </>
+    );
+  }
+
+  if (gameState === 'WORLD_MAP') {
+    return (
+      <>
+        <CampusMapScreen
+          completedStages={completedStages}
+          muted={muted}
+          modalOpen={showLeaderboard}
+          onToggleMute={handleToggleMute}
+          onSelectStage={handleSelectStage}
+          onBackToTitle={handleExitToTitle}
+          onOpenLeaderboard={() => setShowLeaderboard(true)}
+        />
+        {showLeaderboard && (
+          <GlobalLeaderboardModal onClose={() => setShowLeaderboard(false)} />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-slate-950 touch-none">
+      <canvas
+        ref={canvasRef}
+        onClick={handleCanvasClick}
+        className="h-full w-full max-h-full max-w-full object-contain cursor-pointer"
+      />
+
+      {hud && (
+        <GameHud
+          hud={hud}
+          muted={muted}
+          isMobile={isMobile}
+          onToggleMute={handleToggleMute}
+          onPause={() => setGameState('PAUSED')}
+          onVirtualControl={(ctrl, pressed) =>
+            simRef.current?.setVirtualControl(ctrl, pressed)
+          }
+        />
+      )}
+
+      {gameState === 'PLAYING' && hud?.activeSignModal && (
+        <WallSignModal
+          sign={hud.activeSignModal}
+          stageTopic={hud.stageTopic}
+          onClose={() => simRef.current?.dismissSignModal()}
+        />
+      )}
+
+      {gameState === 'PLAYING' && hud?.activeInfo && (
+        <InfoBoxModal
+          info={hud.activeInfo}
+          onClose={() => simRef.current?.dismissInfoModal()}
+        />
+      )}
+
+      {gameState === 'PLAYING' && hud?.activeQuestion && (
+        <QuestionModal
+          modal={hud.activeQuestion}
+          onAnswer={(idx) => simRef.current?.answerQuestion(idx)}
+          onDismissFeedback={() => simRef.current?.dismissQuestFeedback()}
+        />
+      )}
+
+      {gameState === 'PAUSED' && (
+        <PauseModal
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onResume={() => setGameState('PLAYING')}
+          onRestartStage={handleRestartStage}
+          onOpenMap={handleOpenMap}
+          onExitToTitle={handleExitToTitle}
+        />
+      )}
+
+      {gameState === 'STAGE_CLEAR' && hud && (
+        <StageClearModal
+          hud={hud}
+          onNextStage={handleNextStage}
+          onOpenMap={handleOpenMap}
+        />
+      )}
+
+      {(gameState === 'VICTORY' || gameState === 'GAME_OVER') && hud && (
+        <EndRunModal
+          victory={gameState === 'VICTORY'}
+          hud={hud}
+          onPlayAgain={handleReplayCurrentRun}
+          onOpenMap={handleOpenMap}
+          onExitToTitle={handleExitToTitle}
+        />
+      )}
+    </div>
+  );
+}

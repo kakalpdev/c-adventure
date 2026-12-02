@@ -1,0 +1,6 @@
+{
+  "name": "C-Quest: Campus em C",
+  "description": "Jogo de plataforma 2D universitário estilo Super Mario para aprender linguagem C e lógica de programação, com placas nas construções, caixas de informação, caixas de quest para ganhar óculos e chefões com desafios cronometrados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
