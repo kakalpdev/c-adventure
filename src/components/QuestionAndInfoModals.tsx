@@ -5,10 +5,11 @@ import type { ActiveInfoModal, ActiveQuestionModal, WallSign } from '../types/ga
 interface WallSignModalProps {
   sign: WallSign;
   stageTopic: string;
+  isMobile?: boolean;
   onClose: () => void;
 }
 
-export function WallSignModal({ sign, stageTopic, onClose }: WallSignModalProps) {
+export function WallSignModal({ sign, stageTopic, isMobile = false, onClose }: WallSignModalProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
@@ -22,28 +23,49 @@ export function WallSignModal({ sign, stageTopic, onClose }: WallSignModalProps)
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4"
+      className={`fixed inset-0 z-30 flex justify-center ${
+        isMobile
+          ? 'items-start bg-slate-950/30 px-3 pt-2'
+          : 'items-center bg-slate-950/75 p-4'
+      }`}
       onClick={onClose}
     >
       <div
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-amber-400/75 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl"
+        className="rpg-dialog-amber flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border-2 border-amber-400/85 bg-slate-900/95 backdrop-blur-md text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-xs font-bold text-amber-300">{stageTopic}</span>
+        {/* Pinned RPG Dialogue Header */}
+        <div className="shrink-0 border-b border-amber-400/25 bg-slate-950/65 px-3.5 py-2 sm:px-5 sm:py-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-300">
+              <span aria-hidden="true" className="text-amber-400">◆</span>
+              {stageTopic}
+            </span>
+          </div>
+          <h2 className="mt-0.5 font-display text-base sm:text-xl font-bold leading-snug text-white">
+            {sign.title}
+          </h2>
         </div>
-        <h2 className="mb-2 font-display text-xl sm:text-2xl font-bold text-white">
-          {sign.title}
-        </h2>
-        <p className="mb-4 text-sm leading-relaxed text-slate-300">{sign.detail}</p>
-        <pre className="mb-5 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-cyan-200">
-          {sign.code}
-        </pre>
-        <div className="flex justify-end">
+
+        {/* Inner Scrollable RPG Chat Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <p className="mb-2.5 sm:mb-3 text-xs sm:text-sm leading-relaxed text-slate-200">
+            {sign.detail}
+          </p>
+          <pre className="overflow-x-auto rounded-lg border border-slate-700/80 bg-slate-950/90 p-2.5 sm:p-3 font-mono text-xs leading-relaxed text-cyan-200">
+            {sign.code}
+          </pre>
+        </div>
+
+        {/* Pinned RPG Dialogue Footer */}
+        <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-800/90 bg-slate-950/65 px-3.5 py-2 sm:px-5 sm:py-2.5">
+          <span className="font-mono text-[10px] sm:text-[11px] text-amber-300/80">
+            ▼ Placa do Campus
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="touch-manipulation rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 active:bg-amber-300 cursor-pointer"
+            className="touch-manipulation rounded-lg border border-amber-300/60 bg-amber-400 px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-extrabold text-slate-950 hover:bg-amber-300 active:bg-amber-300 cursor-pointer"
           >
             Fechar
           </button>
@@ -55,10 +77,11 @@ export function WallSignModal({ sign, stageTopic, onClose }: WallSignModalProps)
 
 interface InfoModalProps {
   info: ActiveInfoModal;
+  isMobile?: boolean;
   onClose: () => void;
 }
 
-export function InfoBoxModal({ info, onClose }: InfoModalProps) {
+export function InfoBoxModal({ info, isMobile = false, onClose }: InfoModalProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
@@ -71,24 +94,50 @@ export function InfoBoxModal({ info, onClose }: InfoModalProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4">
-      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-cyan-500/60 bg-slate-900 p-5 sm:p-6 text-slate-100 shadow-2xl">
-        <div className="mb-3 flex items-center gap-2.5 text-cyan-300">
-          <BookOpen className="h-5 w-5 shrink-0" />
-          <span className="text-xs font-bold tracking-wide">
-            Caixa de Informação · Linguagem C
-          </span>
+    <div
+      className={`fixed inset-0 z-30 flex justify-center ${
+        isMobile
+          ? 'items-start bg-slate-950/30 px-3 pt-2'
+          : 'items-center bg-slate-950/75 p-4'
+      }`}
+    >
+      <div
+        className={`rpg-dialog-cyan flex w-full max-w-lg flex-col overflow-hidden rounded-xl border-2 border-cyan-400/80 bg-slate-900/95 backdrop-blur-md text-slate-100 ${
+          isMobile ? 'max-h-[50dvh]' : 'max-h-[90dvh]'
+        }`}
+      >
+        {/* Pinned RPG Dialogue Header */}
+        <div className="shrink-0 border-b border-cyan-400/25 bg-slate-950/65 px-3.5 py-2 sm:px-5 sm:py-3">
+          <div className="flex items-center gap-2 text-cyan-300">
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold tracking-wide">
+              ◆ Caixa de Informação · Linguagem C
+            </span>
+          </div>
+          <h2 className="mt-0.5 font-display text-base sm:text-xl font-bold leading-snug text-white">
+            {info.title}
+          </h2>
         </div>
-        <h2 className="mb-2 font-display text-xl sm:text-2xl font-bold text-white">{info.title}</h2>
-        <p className="mb-4 text-sm leading-relaxed text-slate-300">{info.summary}</p>
-        <pre className="mb-5 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-cyan-200">
-          {info.code}
-        </pre>
-        <div className="flex justify-end">
+
+        {/* Inner Scrollable RPG Chat Content */}
+        <div className="rpg-scroll-cyan flex-1 min-h-0 overflow-y-auto px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+          <p className="mb-2.5 sm:mb-3 text-xs sm:text-sm leading-relaxed text-slate-200">
+            {info.summary}
+          </p>
+          <pre className="rpg-scroll-cyan overflow-x-auto rounded-lg border border-slate-700/80 bg-slate-950/90 p-2.5 sm:p-3 font-mono text-xs leading-relaxed text-cyan-200">
+            {info.code}
+          </pre>
+        </div>
+
+        {/* Pinned RPG Dialogue Footer */}
+        <div className="shrink-0 flex items-center justify-between gap-3 border-t border-slate-800/90 bg-slate-950/65 px-3.5 py-2 sm:px-5 sm:py-2.5">
+          <span className="font-mono text-[10px] sm:text-[11px] text-cyan-300/80">
+            ▼ Dica de Código
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="touch-manipulation rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-300 active:bg-cyan-300 cursor-pointer"
+            className="touch-manipulation rounded-lg border border-cyan-300/60 bg-cyan-400 px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm font-extrabold text-slate-950 hover:bg-cyan-300 active:bg-cyan-300 cursor-pointer"
           >
             Continuar<span className="hidden md:inline"> (Space)</span>
           </button>

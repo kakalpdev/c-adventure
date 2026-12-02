@@ -12,6 +12,7 @@ export interface SelectedPlayerSprite {
   pose: PlayerPoseCategory;
   crouching: boolean;
   jumping: boolean;
+  scale: number;
   vrAnchor: VrAnchor;
   chipAnchor: VrAnchor;
 }
@@ -98,6 +99,29 @@ const CHIP_ANCHORS: Record<CharacterSpriteKey, VrAnchor> = {
   leftJump: { x: 6, y: -64, w: 27, h: 19.5 },
 };
 
+// Normalize visual character height (204x280 assets; left-facing poses are ~8% taller inside canvas)
+const SPRITE_SCALES: Record<CharacterSpriteKey, number> = {
+  frontIdle: 1,
+  frontWalk1: 1,
+  frontWalk2: 1,
+
+  rightIdle: 1,
+  rightWalk1: 1,
+  rightWalk2: 1,
+  rightWalk3: 1,
+  rightWalk4: 1,
+  rightCrouch: 1,
+  rightJump: 1,
+
+  leftIdle: 247 / 266,
+  leftWalk1: 241 / 260,
+  leftWalk2: 241 / 260,
+  leftWalk3: 242 / 259,
+  leftWalk4: 242 / 257,
+  leftCrouch: 211 / 229,
+  leftJump: 221 / 222,
+};
+
 class PlayerSpriteSheet {
   private cache = new Map<SpriteKey, HTMLImageElement>();
   private initialized = false;
@@ -151,6 +175,7 @@ class PlayerSpriteSheet {
         pose: isRight ? 'right' : 'left',
         crouching: false,
         jumping: true,
+        scale: SPRITE_SCALES[key],
         vrAnchor: VR_ANCHORS[key],
         chipAnchor: CHIP_ANCHORS[key],
       };
@@ -163,6 +188,7 @@ class PlayerSpriteSheet {
         pose: isRight ? 'right' : 'left',
         crouching: true,
         jumping: false,
+        scale: SPRITE_SCALES[key],
         vrAnchor: VR_ANCHORS[key],
         chipAnchor: CHIP_ANCHORS[key],
       };
@@ -178,6 +204,7 @@ class PlayerSpriteSheet {
         pose: isRight ? 'right' : 'left',
         crouching: false,
         jumping: false,
+        scale: SPRITE_SCALES[key],
         vrAnchor: VR_ANCHORS[key],
         chipAnchor: CHIP_ANCHORS[key],
       };
@@ -197,6 +224,7 @@ class PlayerSpriteSheet {
         pose: 'front',
         crouching: false,
         jumping: false,
+        scale: SPRITE_SCALES[key],
         vrAnchor: VR_ANCHORS[key],
         chipAnchor: CHIP_ANCHORS[key],
       };
@@ -208,6 +236,7 @@ class PlayerSpriteSheet {
       pose: isRight ? 'right' : 'left',
       crouching: false,
       jumping: false,
+      scale: SPRITE_SCALES[key],
       vrAnchor: VR_ANCHORS[key],
       chipAnchor: CHIP_ANCHORS[key],
     };

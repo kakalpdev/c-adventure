@@ -9,6 +9,8 @@ import type {
   WallSign,
 } from '../types/game';
 import {
+  computeCameraViewport,
+  LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
   renderGameScene,
   type FloatingText,
@@ -105,6 +107,8 @@ export class GameSimulation {
   private activeQuestion: ActiveQuestionModal | null = null;
   private activeSignModal: WallSign | null = null;
   private isMobile = false;
+  private viewportCssW = LOGICAL_WIDTH;
+  private viewportCssH = LOGICAL_HEIGHT;
   private statusBanner: string | null = null;
   private statusBannerTimer = 0;
   private pendingRespawnTimer = 0;
@@ -307,6 +311,31 @@ export class GameSimulation {
     this.isMobile = mobile;
   }
 
+  public setViewportSize(cssW: number, cssH: number): void {
+    if (cssW > 0 && cssH > 0) {
+      this.viewportCssW = cssW;
+      this.viewportCssH = cssH;
+    }
+  }
+
+  public openSignModal(sign: WallSign): boolean {
+    if (
+      this.paused ||
+      this.halted ||
+      this.activeInfo ||
+      this.activeQuestion ||
+      this.activeSignModal ||
+      this.pendingRespawnTimer > 0
+    ) {
+      return false;
+    }
+    this.activeSignModal = sign;
+    soundEngine.openInfo();
+    this.clearInputs();
+    this.emitHud();
+    return true;
+  }
+
   public handleCanvasTap(logicalX: number, logicalY: number): boolean {
     if (
       this.paused ||
@@ -325,17 +354,13 @@ export class GameSimulation {
     for (const sign of this.level.wallSigns) {
       const b = this.level.buildings[sign.buildingIndex];
       if (!b) continue;
-      // Generous touch target covering the mounted wall plaque
+      // Generous touch/click target covering the mounted wall plaque
       const sx = b.x + 64 - 16;
       const sw = b.width - 78 + 32;
       const sy = 455;
       const sh = 140;
       if (worldX >= sx && worldX <= sx + sw && worldY >= sy && worldY <= sy + sh) {
-        this.activeSignModal = sign;
-        soundEngine.openInfo();
-        this.clearInputs();
-        this.emitHud();
-        return true;
+        return this.openSignModal(sign);
       }
     }
 
@@ -732,12 +757,14 @@ export class GameSimulation {
     this.updateBoss(dt);
     this.updateParticles(dt);
 
-    // Camera follow
+    // Camera follow adapted to active responsive viewport width
+    const vp = computeCameraViewport(this.viewportCssW, this.viewportCssH, this.isMobile);
+    const maxCam = Math.max(0, this.level.worldWidth - vp.worldW);
     const targetCamX = Math.max(
       0,
-      Math.min(this.level.worldWidth - LOGICAL_WIDTH, this.player.x - LOGICAL_WIDTH * 0.36)
+      Math.min(maxCam, this.player.x - vp.worldW * 0.36)
     );
-    const minCam = this.arenaLocked ? Math.max(0, this.arenaLeftWall - 40) : 0;
+    const minCam = this.arenaLocked ? Math.max(0, Math.min(maxCam, this.arenaLeftWall - 24)) : 0;
     this.cameraX += (Math.max(minCam, targetCamX) - this.cameraX) * Math.min(1, dt * 10);
 
     // Throttled HUD timer sync (~10Hz)
@@ -1263,6 +1290,8 @@ export class GameSimulation {
       arenaLeftWall: this.arenaLeftWall,
       nearbySignId: nearbySign?.id ?? null,
       isMobile: this.isMobile,
+      viewportCssW: this.viewportCssW,
+      viewportCssH: this.viewportCssH,
     });
   }
 }

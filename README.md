@@ -115,3 +115,21 @@ Encontrou algum erro de lógica em alguma questão de C, bug de colisão ou tem 
 - Ou entre em contato direto pelo e-mail: **kakalp.dev@gmail.com**
 
 💼 **Aberto a oportunidades:** estou disponível para **freelas, contratos PJ ou vagas CLT** em tecnologia, produto, organização técnica e projetos digitais. Se curtiu a iniciativa ou quiser conversar sobre alguma oportunidade, manda uma mensagem!
+
+---
+
+### Licença e Direitos Autorais (Cópia Proibida · Inspiração Permitida)
+
+**Copyright © 2026 [kakalpdev](https://github.com/kakalpdev) — Todos os direitos reservados.**
+Veja os termos completos no arquivo [`LICENSE`](./LICENSE).
+
+#### O que NÃO pode (Cópia Proibida)
+- **Clonar e republicar:** copiar este repositório ou partes relevantes do código para subir como projeto próprio em portfólio, GitHub, Vercel ou qualquer hospedagem (mesmo trocando nome, logo ou paleta de cores).
+- **Reutilizar assets e conteúdo:** copiar os sprites do personagem, Óculos VR, Microchip Neon, arte da tela inicial ou o banco de 160 questões prontas para outros projetos sem autorização expressa.
+- **Comercializar ou redistribuir:** vender, empacotar ou distribuir cópias deste jogo ou dos arquivos fonte.
+
+#### O que PODE (Inspiração Permitida)
+- **Estudar e aprender:** ler o código para entender como funciona a integração entre React, HTML5 Canvas, Web Audio API, Vercel Serverless e Upstash Redis.
+- **Se inspirar e criar do zero:** usar o conceito do **C-Adventure** (jogo de plataforma para aprender programação com placas, power-ups e chefões) como referência para construir o **seu próprio projeto do zero**, escrevendo seu próprio código, produzindo seus próprios sprites e criando suas próprias questões.
+- **Jogar e contribuir com feedback:** divulgar o link oficial do jogo e abrir Issues com sugestões ou correções.
+

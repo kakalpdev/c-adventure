@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
 import { CampusMapScreen } from './components/CampusMapScreen';
 import { EndRunModal, PauseModal, StageClearModal } from './components/EndModals';
-import { GameHud } from './components/GameHud';
+import { GameHud, MobileTouchControls } from './components/GameHud';
 import { GlobalLeaderboardModal } from './components/GlobalLeaderboardModal';
 import { InfoBoxModal, QuestionModal, WallSignModal } from './components/QuestionAndInfoModals';
 import { TitleScreen } from './components/TitleScreen';
 import { LEVELS } from './data/cCurriculum';
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from './engine/canvasRenderer';
+import { computeCameraViewport } from './engine/canvasRenderer';
 import { GameSimulation } from './engine/gameSimulation';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useIsMobileTouch } from './hooks/useIsMobileTouch';
@@ -45,6 +45,7 @@ export default function App() {
     useFullscreen();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const playfieldRef = useRef<HTMLDivElement | null>(null);
   const simRef = useRef<GameSimulation | null>(null);
   const gameStateRef = useRef<GameState>(gameState);
 
@@ -88,19 +89,37 @@ export default function App() {
     return simRef.current;
   }, [markStageCompleted]);
 
-  // Isolated 60fps simulation loop
+  // Isolated 60fps simulation loop with responsive full-bleed canvas sizing
   useEffect(() => {
     if (gameState === 'TITLE_MENU' || gameState === 'WORLD_MAP') return;
 
     const sim = ensureSimulation();
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = playfieldRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = LOGICAL_WIDTH * dpr;
-    canvas.height = LOGICAL_HEIGHT * dpr;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const syncCanvasSize = () => {
+      const rect = container.getBoundingClientRect();
+      const cssW = Math.max(1, Math.round(rect.width));
+      const cssH = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      sim.setViewportSize(cssW, cssH);
+    };
+
+    syncCanvasSize();
+    const observer = new ResizeObserver(syncCanvasSize);
+    observer.observe(container);
+    window.addEventListener('resize', syncCanvasSize);
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -114,7 +133,11 @@ export default function App() {
     };
 
     rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener('resize', syncCanvasSize);
+    };
   }, [gameState, ensureSimulation]);
 
   // Keep simulation pause flag & mobile flag synced
@@ -253,26 +276,23 @@ export default function App() {
     setGameState('TITLE_MENU');
   }, []);
 
-  const handleCanvasClick = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    const sim = simRef.current;
-    if (!canvas || !sim || gameStateRef.current !== 'PLAYING') return;
+  const handleCanvasClick = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      const canvas = canvasRef.current;
+      const sim = simRef.current;
+      if (!canvas || !sim || gameStateRef.current !== 'PLAYING') return;
 
-    const rect = canvas.getBoundingClientRect();
-    const scale = Math.min(rect.width / LOGICAL_WIDTH, rect.height / LOGICAL_HEIGHT);
-    const renderedW = LOGICAL_WIDTH * scale;
-    const renderedH = LOGICAL_HEIGHT * scale;
-    const offsetX = rect.left + (rect.width - renderedW) / 2;
-    const offsetY = rect.top + (rect.height - renderedH) / 2;
+      const rect = canvas.getBoundingClientRect();
+      const vp = computeCameraViewport(rect.width, rect.height, isMobile);
+      const cssX = e.clientX - rect.left;
+      const cssY = e.clientY - rect.top;
 
-    const logicalX = (e.clientX - offsetX) / scale;
-    const logicalY = (e.clientY - offsetY) / scale;
-    if (logicalX < 0 || logicalX > LOGICAL_WIDTH || logicalY < 0 || logicalY > LOGICAL_HEIGHT) {
-      return;
-    }
-
-    sim.handleCanvasTap(logicalX, logicalY);
-  }, []);
+      const logicalX = cssX / vp.scale;
+      const logicalY = (cssY - vp.offsetY) / vp.scale;
+      sim.handleCanvasTap(logicalX, logicalY);
+    },
+    [isMobile]
+  );
 
   if (gameState === 'TITLE_MENU') {
     return (
@@ -318,23 +338,34 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-slate-950 touch-none">
-      <canvas
-        ref={canvasRef}
-        onClick={handleCanvasClick}
-        className="h-full w-full max-h-full max-w-full object-contain cursor-pointer"
-      />
+    <div className="relative flex h-dvh w-screen flex-col overflow-hidden bg-slate-950 touch-none">
+      <div
+        ref={playfieldRef}
+        className="relative flex flex-1 min-h-0 w-full items-center justify-center overflow-hidden"
+      >
+        <canvas
+          ref={canvasRef}
+          onClick={handleCanvasClick}
+          className="block h-full w-full cursor-pointer"
+        />
 
-      {hud && (
-        <GameHud
-          hud={hud}
-          muted={muted}
-          isMobile={isMobile}
-          fullscreenSupported={fullscreenSupported}
-          isFullscreen={isFullscreen}
-          onToggleMute={handleToggleMute}
-          onToggleFullscreen={toggleFullscreen}
-          onPause={() => setGameState('PAUSED')}
+        {hud && (
+          <GameHud
+            hud={hud}
+            muted={muted}
+            isMobile={isMobile}
+            fullscreenSupported={fullscreenSupported}
+            isFullscreen={isFullscreen}
+            onToggleMute={handleToggleMute}
+            onToggleFullscreen={toggleFullscreen}
+            onPause={() => setGameState('PAUSED')}
+            onOpenSign={(sign) => simRef.current?.openSignModal(sign)}
+          />
+        )}
+      </div>
+
+      {isMobile && (
+        <MobileTouchControls
           onVirtualControl={(ctrl, pressed) =>
             simRef.current?.setVirtualControl(ctrl, pressed)
           }
@@ -345,6 +376,7 @@ export default function App() {
         <WallSignModal
           sign={hud.activeSignModal}
           stageTopic={hud.stageTopic}
+          isMobile={isMobile}
           onClose={() => simRef.current?.dismissSignModal()}
         />
       )}
@@ -352,6 +384,7 @@ export default function App() {
       {gameState === 'PLAYING' && hud?.activeInfo && (
         <InfoBoxModal
           info={hud.activeInfo}
+          isMobile={isMobile}
           onClose={() => simRef.current?.dismissInfoModal()}
         />
       )}

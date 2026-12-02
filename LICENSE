@@ -1,0 +1,37 @@
+Licença Proprietária — Todos os Direitos Reservados
+Copyright (c) 2026 kakalpdev (https://github.com/kakalpdev)
+
+Projeto: C-Adventure
+
+1. CÓPIA PROIBIDA (USO NÃO AUTORIZADO)
+É estritamente proibida a cópia, clonagem para republicação, redistribuição,
+sublicenciamento, venda ou hospedagem pública/privada deste código-fonte,
+build de produção, sprites, ilustrações, trilhas ou banco de questões, no todo
+ou em parte, sem autorização prévia e expressa por escrito do autor.
+
+O que caracteriza CÓPIA PROIBIDA (NÃO PODE):
+- Clonar ou baixar este repositório para publicar ou apresentar como projeto
+  próprio (mesmo alterando nome, cores, logotipo ou pequenos trechos).
+- Copiar, recortar ou reutilizar os arquivos de código, sprites do personagem,
+  equipamentos (Óculos VR / Microchip Neon), arte de capa ou questões prontas
+  em outros jogos, sites, aplicativos ou portfólios.
+- Comercializar, empacotar ou redistribuir este projeto ou seus assets em
+  lojas ou plataformas de terceiros.
+
+2. INSPIRAÇÃO PERMITIDA
+A visualização pública deste repositório tem fins educacionais e de portfólio.
+Você tem permissão para se inspirar na ideia e na arquitetura, desde que crie
+sua própria implementação do zero.
+
+O que caracteriza INSPIRAÇÃO PERMITIDA (PODE):
+- Estudar como o projeto foi estruturado (React + Canvas, fluxo na Vercel,
+  integração com Upstash Redis, lógica de fases e acessibilidade mobile).
+- Criar o seu próprio jogo educacional ou plataforma 2D do zero usando ideias
+  semelhantes (como blocos de perguntas, power-ups ou chefões cronometrados),
+  com código próprio, sprites próprios e conteúdo original.
+- Jogar e compartilhar o link oficial do C-Adventure ou abrir Issues para
+  reportar erros e sugerir melhorias.
+
+Para solicitações de autorização ou contato comercial/profissional:
+GitHub: https://github.com/kakalpdev
+E-mail: kakalp.dev@gmail.com

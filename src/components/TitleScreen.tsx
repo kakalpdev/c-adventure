@@ -204,20 +204,43 @@ export function TitleScreen({
           </button>
         </div>
 
-        {/* Single flat control-hint line (PC only) */}
-        {!isMobile && (
-          <div className="text-xs font-medium tracking-wide text-slate-300">
-            Controles: <span className="font-mono text-amber-300">A</span> Esquerda
-            <span className="mx-2 text-slate-500">·</span>
-            <span className="font-mono text-amber-300">D</span> Direita
-            <span className="mx-2 text-slate-500">·</span>
-            <span className="font-mono text-amber-300">Space</span> Pular
-            <span className="mx-2 text-slate-500">·</span>
-            <span className="font-mono text-amber-300">1-4 / Clique</span> Responder
-            <span className="mx-2 text-slate-500">·</span>
-            <span className="font-mono text-amber-300">Esc</span> Pausar
+        <div className="mt-6 space-y-1.5">
+          {/* Single flat control-hint line (PC only) */}
+          {!isMobile && (
+            <div className="text-xs font-medium tracking-wide text-slate-300">
+              Controles: <span className="font-mono text-amber-300">A</span> Esquerda
+              <span className="mx-2 text-slate-500">·</span>
+              <span className="font-mono text-amber-300">D</span> Direita
+              <span className="mx-2 text-slate-500">·</span>
+              <span className="font-mono text-amber-300">Space</span> Pular
+              <span className="mx-2 text-slate-500">·</span>
+              <span className="font-mono text-amber-300">1-4 / Clique</span> Responder
+              <span className="mx-2 text-slate-500">·</span>
+              <span className="font-mono text-amber-300">Esc</span> Pausar
+            </div>
+          )}
+
+          {/* Author GitHub & Non-Copy Notice (12px on mobile and desktop) */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-snug text-slate-400">
+            <span>
+              Desenvolvido por{' '}
+              <a
+                href="https://github.com/kakalpdev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-amber-300 underline decoration-amber-400/60 underline-offset-2 transition-colors hover:text-amber-200"
+              >
+                kakalpdev
+              </a>
+            </span>
+            <span className="text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1 text-slate-300">
+              <span className="text-[10px]">© Todos os direitos reservados</span>
+            </span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Detailed Game Info Modal */}

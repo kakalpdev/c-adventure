@@ -105,10 +105,42 @@ export interface RenderSceneState {
   arenaLeftWall: number;
   nearbySignId: string | null;
   isMobile: boolean;
+  viewportCssW: number;
+  viewportCssH: number;
+}
+
+export interface CameraViewport {
+  cssW: number;
+  cssH: number;
+  scale: number;
+  worldW: number;
+  worldH: number;
+  offsetY: number;
 }
 
 export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
+
+export function computeCameraViewport(
+  cssW: number,
+  cssH: number,
+  isMobile: boolean
+): CameraViewport {
+  const safeW = Math.max(240, cssW);
+  const safeH = Math.max(200, cssH);
+
+  // Larger, more accessible proportions on both mobile and desktop
+  const targetWorldH = isMobile ? 490 : 570;
+  const minWorldW = isMobile ? 640 : 940;
+
+  const scale = Math.min(safeH / targetWorldH, safeW / minWorldW);
+  const worldW = safeW / scale;
+  const worldH = safeH / scale;
+  const worldBottomY = isMobile ? 658 : 665;
+  const offsetY = safeH - worldBottomY * scale;
+
+  return { cssW: safeW, cssH: safeH, scale, worldW, worldH, offsetY };
+}
 
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -132,19 +164,26 @@ function drawBackground(
   ctx: CanvasRenderingContext2D,
   level: LevelConfig,
   cameraX: number,
-  time: number
+  time: number,
+  vp: CameraViewport
 ): void {
   const { theme } = level;
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT);
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, vp.cssH);
   skyGrad.addColorStop(0, theme.skyTop);
   skyGrad.addColorStop(1, theme.skyBottom);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  ctx.fillRect(0, 0, vp.cssW, vp.cssH);
+
+  ctx.save();
+  ctx.translate(0, vp.offsetY);
+  ctx.scale(vp.scale, vp.scale);
+
+  const spanW = Math.max(LOGICAL_WIDTH, vp.worldW);
 
   if (theme.stars) {
     for (let i = 0; i < 42; i++) {
-      const sx = ((i * 197 + 50 - cameraX * 0.08) % LOGICAL_WIDTH + LOGICAL_WIDTH) % LOGICAL_WIDTH;
-      const sy = (i * 89 + 30) % 340;
+      const sx = ((i * 197 + 50 - cameraX * 0.08) % spanW + spanW) % spanW;
+      const sy = -180 + ((i * 89 + 30) % 520);
       const twinkle = 0.45 + 0.55 * Math.sin(time * 2.5 + i);
       ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(2)})`;
       ctx.fillRect(sx, sy, i % 3 === 0 ? 3 : 2, i % 3 === 0 ? 3 : 2);
@@ -153,8 +192,11 @@ function drawBackground(
     // Soft clouds
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     for (let i = 0; i < 7; i++) {
-      const cx = ((i * 320 + 80 - cameraX * 0.12) % (LOGICAL_WIDTH + 240) + LOGICAL_WIDTH + 240) % (LOGICAL_WIDTH + 240) - 120;
-      const cy = 90 + (i % 3) * 58;
+      const cx =
+        ((i * 320 + 80 - cameraX * 0.12) % (spanW + 240) + (spanW + 240)) %
+          (spanW + 240) -
+        120;
+      const cy = 120 + (i % 3) * 58;
       ctx.beginPath();
       ctx.arc(cx, cy, 34, 0, Math.PI * 2);
       ctx.arc(cx + 32, cy - 10, 42, 0, Math.PI * 2);
@@ -166,12 +208,15 @@ function drawBackground(
   // Distant campus skyline silhouettes
   ctx.fillStyle = theme.horizonColor;
   const parallaxX = -(cameraX * 0.22);
-  for (let i = -1; i < 12; i++) {
+  const skylineCount = Math.ceil(spanW / 240) + 4;
+  for (let i = -1; i < skylineCount; i++) {
     const bx = parallaxX + i * 240;
     const bh = 120 + ((i * 53) % 90);
     ctx.fillRect(bx, 600 - bh, 180, bh);
     ctx.fillRect(bx + 30, 600 - bh - 26, 60, 26);
   }
+
+  ctx.restore();
 }
 
 function drawBuildingAndSign(
@@ -260,7 +305,7 @@ function drawBuildingAndSign(
         titleLines.length * titleLineH +
         5 +
         codeLines.length * codeLineH +
-        (isNearby ? 16 : 0) +
+        (isMobile ? 16 : 0) +
         10
     );
     const sy = 582 - sh;
@@ -315,10 +360,6 @@ function drawBuildingAndSign(
       ctx.fillStyle = isNearby ? '#fde68a' : '#cbd5e1';
       ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('Toque na placa para ler', sx + padX, sy + sh - 10);
-    } else if (isNearby) {
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Lendo nota abaixo...', sx + padX, sy + sh - 10);
     }
 
     ctx.restore();
@@ -380,9 +421,10 @@ function drawPlatform(
   level: LevelConfig
 ): void {
   if (p.height >= 80) {
-    // Ground segment
+    // Ground segment extended downward so taller viewports never expose gaps below dirt
+    const visualH = Math.max(p.height, 260);
     ctx.fillStyle = level.theme.groundBody;
-    ctx.fillRect(p.x, p.y + 14, p.width, p.height - 14);
+    ctx.fillRect(p.x, p.y + 14, p.width, visualH - 14);
 
     ctx.fillStyle = level.theme.groundTop;
     ctx.fillRect(p.x, p.y, p.width, 16);
@@ -390,7 +432,7 @@ function drawPlatform(
     // Subtle tile mortar details
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     for (let x = p.x; x < p.x + p.width; x += 48) {
-      ctx.fillRect(x, p.y + 16, 2, p.height - 16);
+      ctx.fillRect(x, p.y + 16, 2, visualH - 16);
     }
   } else {
     // Floating platform
@@ -793,14 +835,15 @@ function drawNerdPlayer(
   ctx.translate(cx, bottomY);
 
   if (selection.img) {
-    ctx.scale(p.squashX, p.squashY);
+    const s = selection.scale;
+    ctx.scale(p.squashX * s, p.squashY * s);
 
     // Floating Neon Microchip behind the character near the head
     if (p.hasChip) {
       drawFloatingChip(ctx, selection.pose, selection.chipAnchor, worldTime);
     }
 
-    // 204x280 sprite rendered cleanly at 56x77 logical px, feet grounded on platform
+    // 204x280 sprite rendered cleanly at 56x77 logical px (normalized per pose), feet grounded on platform
     const drawW = 56;
     const drawH = 77;
     ctx.drawImage(selection.img, -drawW / 2, -drawH + 3, drawW, drawH);
@@ -859,13 +902,17 @@ export function renderGameScene(
   ctx: CanvasRenderingContext2D,
   scene: RenderSceneState
 ): void {
-  const { level, cameraX, shakeX, shakeY, worldTime } = scene;
+  const { level, cameraX, shakeX, shakeY, worldTime, isMobile, viewportCssW, viewportCssH } =
+    scene;
+  const vp = computeCameraViewport(viewportCssW, viewportCssH, isMobile);
 
   ctx.save();
-  ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  ctx.clearRect(0, 0, vp.cssW, vp.cssH);
 
-  drawBackground(ctx, level, cameraX, worldTime);
+  drawBackground(ctx, level, cameraX, worldTime, vp);
 
+  ctx.translate(0, vp.offsetY);
+  ctx.scale(vp.scale, vp.scale);
   ctx.translate(-cameraX + shakeX, shakeY);
 
   // Buildings & wall signs
